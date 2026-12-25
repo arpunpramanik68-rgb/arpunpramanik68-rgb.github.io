@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>মাইক্রোকন্ট্রোলার কোড ভাণ্ডার</title>
+<meta name="claude:search" content="A Bengali library of microcontroller example code for Arduino, ESP32, ESP8266, Raspberry Pi Pico, STM32, PIC, AVR, 8051 and MSP430. Filter by board, search, and copy snippets.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ef;--card:#fff;--ink:#12231c;--board:#0f5c43;--on:#fff;--pad:#c98a1b;--code:#10201a;--codeink:#dcefe4;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1713;--card:#14241d;--ink:#e3efe8;--board:#4fc39a;--on:#06140e;--code:#06100c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1713;--card:#14241d;--ink:#e3efe8;--board:#4fc39a;--on:#06140e;--code:#06100c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px}
+h1{margin:0;font-size:1.8rem;border-bottom:4px dotted var(--pad);padding-bottom:8px}
+input{width:100%;padding:10px;font:inherit;border:2px solid var(--board);border-radius:6px;background:var(--card);color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--board);background:transparent;color:var(--ink);border-radius:4px;padding:4px 10px}
+button[aria-pressed=true]{background:var(--board);color:var(--on)}
+article{background:var(--card);border-left:6px solid var(--board);padding:12px;margin:14px 0}
+h2{font-size:1.1rem;margin:0}
+p{margin:4px 0 8px}
+pre{background:var(--code);color:var(--codeink);padding:12px;overflow-x:auto;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>মাইক্রোকন্ট্রোলার কোড ভাণ্ডার</h1>
+<p>বোর্ড বেছে নিন, কোড কপি করুন।</p>
+<input id="q" placeholder="খুঁজুন: LED, বাটন, ADC…" aria-label="কোড খুঁজুন">
+<nav id="tabs"></nav>
+<div id="list"></div>
+</main>
+<script>
+const D=[
+["Arduino","LED ব্লিংক","বিল্ট-ইন LED (পিন ১৩)",`void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+}`],
+["Arduino","বাটন দিয়ে LED","বাটন: পিন ২ থেকে GND",`void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+void loop() {
+  digitalWrite(13, digitalRead(2) == LOW);
+}`],
+["Arduino","ADC ও সিরিয়াল","সেন্সর: A0",`void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  Serial.println(analogRead(A0));
+  delay(500);
+}`],
+["ESP32","LED ব্লিংক","বেশিরভাগ DevKit-এ LED: GPIO2",`void setup() {
+  pinMode(2, OUTPUT);
+}
+void loop() {
+  digitalWrite(2, !digitalRead(2));
+  delay(500);
+}`],
+["ESP32","WiFi সংযোগ","নিজের নাম ও পাসওয়ার্ড বসান",`#include <WiFi.h>
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("WIFI_NAME", "PASSWORD");
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.println(WiFi.localIP());
+}
+void loop() {}`],
+["ESP8266","LED ব্লিংক","NodeMCU-র LED সাধারণত LOW দিলে জ্বলে",`void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+}`],
+["Pico","LED ব্লিংক (MicroPython)","Pico ও Pico W",`from machine import Pin
+from time import sleep
+led = Pin("LED", Pin.OUT)
+while True:
+    led.toggle()
+    sleep(0.5)`],
+["Pico","ADC পড়া (MicroPython)","সেন্সর: GP26",`from machine import ADC
+from time import sleep
+adc = ADC(26)
+while True:
+    print(adc.read_u16())
+    sleep(0.5)`],
+["STM32","LED ব্লিংক (HAL)","Blue Pill, PC13। CubeMX-এ PC13 আউটপুট করে while লুপে দিন",`while (1) {
+  HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
+  HAL_Delay(500);
+}`],
+["PIC","LED ব্লিংক (XC8)","PIC16F877A, 20MHz ক্রিস্টাল, RB0",`#include <xc.h>
+#pragma config FOSC = HS, WDTE = OFF, LVP = OFF
+#define _XTAL_FREQ 20000000
+void main(void) {
+  TRISBbits.TRISB0 = 0;
+  while (1) {
+    PORTBbits.RB0 = !PORTBbits.RB0;
+    __delay_ms(500);
+  }
+}`],
+["AVR","LED ব্লিংক","ATmega328P, 16MHz, PB5",`#define F_CPU 16000000UL
+#include <avr/io.h>
+#include <util/delay.h>
+int main(void) {
+  DDRB |= (1 << PB5);
+  while (1) {
+    PORTB ^= (1 << PB5);
+    _delay_ms(500);
+  }
+}`],
+["8051","LED ব্লিংক (Keil)","AT89C51, P1.0; দেরির সময় আনুমানিক",`#include <reg51.h>
+sbit LED = P1^0;
+void delay(void) {
+  unsigned int i;
+  for (i = 0; i < 30000; i++);
+}
+void main(void) {
+  while (1) {
+    LED = !LED;
+    delay();
+  }
+}`],
+["MSP430","LED ব্লিংক","MSP430G2553, P1.0",`#include <msp430.h>
+int main(void) {
+  WDTCTL = WDTPW | WDTHOLD;
+  P1DIR |= BIT0;
+  while (1) {
+    P1OUT ^= BIT0;
+    __delay_cycles(500000);
+  }
+}`]];
+let f="সব";
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+["সব",...new Set(D.map(d=>d[0]))].forEach(n=>{const b=el("button",n);b.onclick=()=>{f=n;draw()};tabs.append(b)});
+function draw(){
+  [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===f));
+  const s=q.value.trim().toLowerCase();
+  list.textContent="";
+  D.filter(d=>(f==="সব"||d[0]===f)&&d.join(" ").toLowerCase().includes(s)).forEach(([board,title,note,code])=>{
+    const a=el("article"),pre=el("pre",code),b=el("button","কপি করুন");
+    b.onclick=async()=>{
+      try{await navigator.clipboard.writeText(code);b.textContent="কপি হয়েছে"}
+      catch(e){getSelection().selectAllChildren(pre);b.textContent="সিলেক্ট হয়েছে, কপি করুন"}
+    };
+    a.append(el("h2",board+": "+title),el("p",note),pre,b);
+    list.append(a);
+  });
+  if(!list.children.length)list.append(el("p","কিছু পাওয়া যায়নি। অন্য শব্দ বা “সব” বোতাম দিয়ে খুঁজুন।"));
+}
+q.oninput=draw;
+draw();
+</script>
+</body>
+</html>
