@@ -22,15 +22,16 @@ article{background:var(--card);border-left:6px solid var(--board);padding:12px;m
 h2{font-size:1.1rem;margin:0}
 p{margin:4px 0 8px}
 pre{background:var(--code);color:var(--codeink);padding:12px;overflow-x:auto;font-size:13px;line-height:1.5}
+header{background:var(--board);color:var(--on);padding:20px;border-radius:12px;margin-bottom:14px}header button{color:var(--on);border-color:var(--on)}a{color:var(--board)}table{border-collapse:collapse;width:100%;margin-bottom:8px}td{border:1px solid var(--board);padding:2px 8px}
 </style>
 </head>
 <body>
 <main>
-<h1>মাইক্রোকন্ট্রোলার কোড ভাণ্ডার</h1>
-<p>বোর্ড বেছে নিন, কোড কপি করুন।</p>
+<header><button id="mode">ডার্ক / লাইট</button><h1>⚡ মাইক্রোকন্ট্রোলার কোড ভাণ্ডার</h1><p>শিখুন, বানান, পরীক্ষা করুন। বোর্ড ও সেন্সরের কোড, সার্কিট সংযোগ সহ।</p></header>
 <input id="q" placeholder="খুঁজুন: LED, বাটন, ADC…" aria-label="কোড খুঁজুন">
 <nav id="tabs"></nav>
 <div id="list"></div>
+<footer><h2>আমার সম্পর্কে</h2><p>তৈরি করেছেন <b>Arpun Pramanik</b></p><a href="https://github.com/arpunpramanik68-rgb">GitHub প্রোফাইল</a></footer>
 </main>
 <script>
 const D=[
@@ -137,7 +138,133 @@ int main(void) {
     P1OUT ^= BIT0;
     __delay_cycles(500000);
   }
-}`]];
+}`],
+["Arduino","আল্ট্রাসনিক দূরত্ব (HC-SR04)","শব্দ পাঠিয়ে প্রতিধ্বনি ফিরতে কত সময় লাগে তা থেকে দূরত্ব মাপে।",`void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+  pinMode(10, INPUT);
+}
+void loop() {
+  digitalWrite(9, LOW);
+  delayMicroseconds(2);
+  digitalWrite(9, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(9, LOW);
+  long t = pulseIn(10, HIGH);
+  Serial.println(t * 0.0343 / 2); // cm
+  delay(500);
+}`,"VCC=5V, GND=GND, Trig=D9, Echo=D10"],
+["Arduino","সার্ভো মোটর","সার্ভোকে ০° থেকে ১৮০° তে ঘোরায়।",`#include <Servo.h>
+Servo s;
+void setup() {
+  s.attach(9);
+}
+void loop() {
+  s.write(0);
+  delay(1000);
+  s.write(180);
+  delay(1000);
+}`,"লাল=5V, বাদামি=GND, কমলা=D9"],
+["Arduino","তাপমাত্রা ও আর্দ্রতা (DHT11)","Library Manager থেকে Adafruit-এর DHT sensor library ইনস্টল করুন।",`#include <DHT.h>
+DHT dht(2, DHT11);
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+}
+void loop() {
+  Serial.println(dht.readTemperature());
+  Serial.println(dht.readHumidity());
+  delay(2000);
+}`,"VCC=5V, GND=GND, DATA=D2"],
+["Arduino","রিলে মডিউল","প্রতি ২ সেকেন্ডে রিলের অবস্থা বদলায়। কিছু মডিউল LOW দিলে চালু হয়। ২৩০V লাইনের কাজ অভিজ্ঞ লোক ছাড়া করবেন না।",`void setup() {
+  pinMode(7, OUTPUT);
+}
+void loop() {
+  digitalWrite(7, HIGH);
+  delay(2000);
+  digitalWrite(7, LOW);
+  delay(2000);
+}`,"VCC=5V, GND=GND, IN=D7"],
+["Arduino","LCD 16x2 (I2C)","LiquidCrystal I2C লাইব্রেরি লাগবে। কিছু না দেখালে ঠিকানা 0x3F দিয়ে দেখুন।",`#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+void setup() {
+  lcd.init();
+  lcd.backlight();
+  lcd.print("Hello!");
+}
+void loop() {}`,"VCC=5V, GND=GND, SDA=A4, SCL=A5"],
+["Arduino","Bluetooth (HC-05)","ফোন থেকে 1 পাঠালে LED জ্বলে, 0 পাঠালে নেভে।",`#include <SoftwareSerial.h>
+SoftwareSerial bt(10, 11);
+void setup() {
+  bt.begin(9600);
+  pinMode(13, OUTPUT);
+}
+void loop() {
+  if (bt.available()) {
+    char c = bt.read();
+    if (c == '1') digitalWrite(13, HIGH);
+    if (c == '0') digitalWrite(13, LOW);
+  }
+}`,"VCC=5V, GND=GND, TXD=D10, RXD=D11 (ভোল্টেজ ডিভাইডার দিয়ে)"],
+["Arduino","জয়স্টিক (HW-504) + SPI TFT","জয়স্টিক নাড়ালে পর্দার বিন্দু সরে, বোতাম চাপলে পর্দা মোছে। ILI9341 ড্রাইভার ধরা হয়েছে। লাইব্রেরি: Adafruit ILI9341 ও Adafruit GFX। সতর্কতা: TFT-র সিগন্যাল 3.3V, তাই CS, RESET, DC, SDI, SCK লাইনে 1k/2k ভোল্টেজ ডিভাইডার বা লেভেল শিফটার দিন।",`#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
+Adafruit_ILI9341 tft(10, 9, 8); // CS, DC, RST
+int x = 160, y = 120;
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  tft.begin();
+  tft.setRotation(1); // 320x240
+  tft.fillScreen(ILI9341_BLACK);
+}
+void loop() {
+  int dx = (analogRead(A0) - 512) / 100;
+  int dy = (analogRead(A1) - 512) / 100;
+  tft.fillCircle(x, y, 5, ILI9341_BLACK);
+  x = constrain(x + dx, 5, 314);
+  y = constrain(y + dy, 5, 234);
+  tft.fillCircle(x, y, 5, ILI9341_GREEN);
+  if (digitalRead(2) == LOW) tft.fillScreen(ILI9341_BLACK);
+  delay(20);
+}`,"জয়স্টিক +5V=5V, জয়স্টিক GND=GND, VRx=A0, VRy=A1, SW=D2, TFT VCC=5V, TFT GND=GND, CS=D10, RESET=D8, DC=D9, SDI (MOSI)=D11, SCK=D13, LED=3.3V"],
+["ESP32","DHT11 + SPI TFT আবহাওয়া মিটার","পর্দায় তাপমাত্রা ও আর্দ্রতা দেখায়। ILI9341 ড্রাইভার ধরা হয়েছে। লাইব্রেরি: Adafruit ILI9341, Adafruit GFX ও DHT sensor library।",`#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
+#include <DHT.h>
+Adafruit_ILI9341 tft(5, 2, 4); // CS, DC, RST
+DHT dht(27, DHT11);
+void setup() {
+  dht.begin();
+  tft.begin();
+  tft.setRotation(1); // 320x240
+  tft.fillScreen(ILI9341_BLACK);
+  tft.setTextSize(3);
+}
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  tft.setTextColor(ILI9341_YELLOW, ILI9341_BLACK);
+  tft.setCursor(20, 70);
+  if (isnan(t) || isnan(h)) {
+    tft.print("Sensor error ");
+  } else {
+    tft.printf("Temp: %.1f C  ", t);
+    tft.setCursor(20, 140);
+    tft.printf("Hum : %.0f %%  ", h);
+  }
+  delay(2000);
+}`,"DHT VCC=3V3, DHT GND=GND, DATA=GPIO27, TFT VCC=3V3, TFT GND=GND, CS=GPIO5, RESET=GPIO4, DC=GPIO2, SDI (MOSI)=GPIO23, SCK=GPIO18, LED=3V3"]];
+const W=["বিল্ট-ইন LED=D13","বাটন পা ১=D2, বাটন পা ২=GND","সেন্সর VCC=5V, সেন্সর GND=GND, সেন্সর OUT=A0","বিল্ট-ইন LED=GPIO2","WiFi অ্যান্টেনা=বোর্ডেই আছে","বিল্ট-ইন LED=D4","বিল্ট-ইন LED=LED পিন","সেন্সর VCC=3V3, সেন্সর GND=GND, সেন্সর OUT=GP26","বিল্ট-ইন LED=PC13","LED (+) রেজিস্টরসহ=RB0, LED (-)=GND","বিল্ট-ইন LED=PB5","LED (-) রেজিস্টরসহ=P1.0, LED (+)=VCC","বিল্ট-ইন LED=P1.0"];
+W.forEach((w,i)=>D[i][4]=w);
+function picture(board,wire){
+  const p=wire.split(", ").map(w=>w.split("=")),h=p.length*30+40;
+  const col=["#e5484d","#777777","#e8a317","#2f9e44","#1c7ed6","#ae3ec9"];
+  const txt=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="currentColor">${t}</text>`;
+  const box=x=>`<rect x="${x}" y="24" width="120" height="${h-28}" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  let g=box(2)+box(238)+txt(62,16,"মডিউল")+txt(298,16,board);
+  p.forEach(([a,b],i)=>{const y=48+i*30,c=col[i%6];g+=`<path d="M122 ${y}H238" stroke="${c}" stroke-width="4"/><circle cx="122" cy="${y}" r="5" fill="${c}"/><circle cx="238" cy="${y}" r="5" fill="${c}"/>`+txt(62,y+4,a)+txt(298,y+4,b)});
+  return `<svg viewBox="0 0 360 ${h}" width="100%" role="img" aria-label="সংযোগ চিত্র">${g}</svg>`;
+}
 let f="সব";
 const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
 ["সব",...new Set(D.map(d=>d[0]))].forEach(n=>{const b=el("button",n);b.onclick=()=>{f=n;draw()};tabs.append(b)});
@@ -145,18 +272,22 @@ function draw(){
   [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===f));
   const s=q.value.trim().toLowerCase();
   list.textContent="";
-  D.filter(d=>(f==="সব"||d[0]===f)&&d.join(" ").toLowerCase().includes(s)).forEach(([board,title,note,code])=>{
+  D.filter(d=>(f==="সব"||d[0]===f)&&d.join(" ").toLowerCase().includes(s)).forEach(([board,title,note,code,wire])=>{
     const a=el("article"),pre=el("pre",code),b=el("button","কপি করুন");
     b.onclick=async()=>{
       try{await navigator.clipboard.writeText(code);b.textContent="কপি হয়েছে"}
       catch(e){getSelection().selectAllChildren(pre);b.textContent="সিলেক্ট হয়েছে, কপি করুন"}
     };
     a.append(el("h2",board+": "+title),el("p",note),pre,b);
+    if(wire){const d=el("div");d.innerHTML=picture(board,wire);a.insertBefore(d,pre)}
     list.append(a);
   });
   if(!list.children.length)list.append(el("p","কিছু পাওয়া যায়নি। অন্য শব্দ বা “সব” বোতাম দিয়ে খুঁজুন।"));
 }
 q.oninput=draw;
+const root=document.documentElement;
+try{const m=localStorage.getItem("mode");if(m)root.dataset.theme=m}catch(e){}
+mode.onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;root.dataset.theme=dark?"light":"dark";try{localStorage.setItem("mode",root.dataset.theme)}catch(e){}};
 draw();
 </script>
 </body>
